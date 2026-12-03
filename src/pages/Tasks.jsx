@@ -673,10 +673,10 @@ export default function Tasks() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="task-submission-title"
-          className="w-full bg-white shadow-2xl"
+          className="w-full bg-white shadow-2xl task-submission-modal"
           style={{
             width: "min(100%, 760px)",
-            maxHeight: "min(92dvh, 900px)",
+            maxHeight: "min(82dvh, 760px)",
             minWidth: 0,
             borderRadius: 22,
             background: "#ffffff",
@@ -757,10 +757,10 @@ export default function Tasks() {
               minHeight: 0,
               overflowY: "auto",
               overscrollBehavior: "contain",
-              padding: "18px 22px 20px",
+              padding: "14px 18px 16px",
               display: "flex",
               flexDirection: "column",
-              gap: 16
+              gap: 12
             }}
           >
             {/* Product image and identity */}
@@ -775,9 +775,9 @@ export default function Tasks() {
               <div
                 style={{
                   width: "100%",
-                  height: "clamp(190px, 34vh, 320px)",
-                  minHeight: 150,
-                  maxHeight: 320,
+                  height: "clamp(130px, 22vh, 230px)",
+                  minHeight: 120,
+                  maxHeight: 230,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -947,11 +947,14 @@ export default function Tasks() {
         <style>{`
           @media (max-width: 520px) {
             .task-submission-mobile-grid { grid-template-columns: minmax(0, 1fr) !important; }
+            .task-submission-modal { max-height: 78dvh !important; width: calc(100% - 12px) !important; border-radius: 18px !important; }
+            [aria-labelledby="task-submission-title"] > div:nth-child(2) { padding: 11px 12px 13px !important; gap: 10px !important; }
+            [aria-labelledby="task-submission-title"] > div:first-child { padding: 12px 14px !important; }
+            [aria-labelledby="task-submission-title"] > div:last-child { padding: 10px 12px 12px !important; }
           }
-          @media (max-width: 520px) {
-            [aria-labelledby="task-submission-title"] > div:nth-child(2) { padding: 14px 14px 16px !important; }
-            [aria-labelledby="task-submission-title"] > div:first-child { padding: 14px 16px !important; }
-            [aria-labelledby="task-submission-title"] > div:last-child { padding: 12px 14px 14px !important; }
+          @media (max-height: 700px) {
+            .task-submission-modal { max-height: 88dvh !important; }
+            .task-submission-modal img { max-height: 170px; }
           }
         `}</style>
       </div>
