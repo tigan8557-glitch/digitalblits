@@ -1045,7 +1045,7 @@ export default function Tasks() {
             </div>
             <div className="beige-card">
               <div className="beige-value">{Number(displayBalance).toFixed(2)}</div>
-              <div className="beige-label">BALANCE DUE</div>
+              <div className="beige-label">ACCOUNT BALANCE</div>
             </div>
           </div>
 
