@@ -635,186 +635,295 @@ export default function Tasks() {
     const product = currentTask.product || {};
     // Use orderNumber if available (some backends include it), otherwise fall back to taskCode.
     const orderNumber = currentTask.orderNumber ?? currentTask.taskCode ?? "";
-    
+    const createdAt = formatDate(product.createdAt || currentTask.createdAt) || "—";
+    const quantity = product.quantity ?? currentTask.quantity ?? 1;
+
+    const detailLabelStyle = {
+      color: "#64748b",
+      fontSize: 12,
+      fontWeight: 600,
+      letterSpacing: "0.01em"
+    };
+    const detailValueStyle = {
+      color: "#111827",
+      fontSize: 13,
+      fontWeight: 700,
+      textAlign: "right",
+      overflowWrap: "anywhere"
+    };
+
     return (
-      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-2" style={{fontFamily:"Arial, Helvetica, sans-serif"}}>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center px-3 py-3"
+        style={{
+          fontFamily: "Arial, Helvetica, sans-serif",
+          background: "rgba(15, 23, 42, 0.62)",
+          backdropFilter: "blur(3px)",
+          WebkitBackdropFilter: "blur(3px)",
+          overflowY: "auto"
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && submitState === "") {
+            setShowModal(false);
+            setCurrentTask(null);
+          }
+        }}
+      >
         <div
-          className="w-full bg-white rounded-3xl shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="task-submission-title"
+          className="w-full bg-white shadow-2xl"
           style={{
-            minWidth: 320,
-            maxWidth: 520,
-            borderRadius: 20,
-            border: "none",
-            boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-            paddingBottom: 0,
+            width: "min(100%, 760px)",
+            maxHeight: "min(92dvh, 900px)",
+            minWidth: 0,
+            borderRadius: 22,
             background: "#ffffff",
-            overflow: "hidden",
-            // Fixed sizing: make modal a fixed height that fits within viewport and does NOT scroll.
-            width: "calc(100% - 32px)",
-            height: "78vh",            // fixed viewport-relative height (reduced)
-            maxHeight: 780,
+            boxShadow: "0 24px 80px rgba(0,0,0,0.28)",
             display: "flex",
             flexDirection: "column",
+            overflow: "hidden",
+            margin: "auto"
           }}
+          onClick={(event) => event.stopPropagation()}
         >
-          {/* Header with title - no close button */}
-          <div style={{
-            padding: "18px 18px 12px 18px",
-            borderBottom: "1px solid #f0f0f0",
-            flex: "0 0 auto"
-          }}>
-            <div style={{
-              fontWeight: 900,
-              fontSize: 24,
-              color: "#111111",
-              letterSpacing: "-0.01em"
-            }}>
-              Order submission
+          {/* Modal header and close control */}
+          <div
+            style={{
+              flex: "0 0 auto",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 16,
+              padding: "18px 22px",
+              borderBottom: "1px solid #e8edf5",
+              background: "#ffffff"
+            }}
+          >
+            <div>
+              <div
+                id="task-submission-title"
+                style={{
+                  color: "#111827",
+                  fontSize: "clamp(19px, 3vw, 24px)",
+                  lineHeight: 1.2,
+                  fontWeight: 800,
+                  letterSpacing: "-0.025em"
+                }}
+              >
+                Order submission
+              </div>
+              <div style={{ color: "#64748b", fontSize: 12, marginTop: 5 }}>
+                Review your order details before submitting
+              </div>
             </div>
+            <button
+              type="button"
+              aria-label="Close order submission"
+              title="Close"
+              onClick={() => {
+                if (submitState === "") {
+                  setShowModal(false);
+                  setCurrentTask(null);
+                }
+              }}
+              disabled={submitState !== ""}
+              style={{
+                flex: "0 0 38px",
+                width: 38,
+                height: 38,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px solid #e2e8f0",
+                borderRadius: 12,
+                background: "#f8fafc",
+                color: "#334155",
+                fontSize: 24,
+                lineHeight: 1,
+                cursor: submitState === "" ? "pointer" : "not-allowed",
+                opacity: submitState === "" ? 1 : 0.45
+              }}
+            >
+              ×
+            </button>
           </div>
 
-          {/* Content area - no internal scrolling, sizes reduced so everything fits */}
-          <div style={{
-            // ensure this area fits the fixed modal height; no internal scroll
-            flex: "1 1 auto",
-            overflow: "hidden",
-            padding: "12px 16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 8
-          }}>
-            {/* Product image */}
-            <div style={{
-              padding: "6px 8px 0 8px",
-              flex: "0 0 auto"
-            }}>
-              <img
-                src={product.image}
-                alt="Product"
-                style={{
-                  width: "100%",
-                  height: "220px",         // increased image height so it uses more of the modal vertical space
-                  borderRadius: 12,
-                  objectFit: "cover",
-                  display: "block",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.08)"
-                }}
-              />
-            </div>
-
-            {/* Product info & details (compact) */}
-            <div style={{
-              padding: "8px 8px",
+          {/* Scrollable modal body keeps all information reachable on short screens */}
+          <div
+            style={{
               flex: "1 1 auto",
+              minHeight: 0,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              padding: "18px 22px 20px",
               display: "flex",
               flexDirection: "column",
-              gap: 8,
-              overflow: "hidden"
-            }}>
-              <div style={{
-                display: "inline-block",
-                background: "#E8DAFF",
-                color: "#7C3AED",
-                borderRadius: 8,
-                padding: "4px 10px",
-                fontSize: 12,
-                fontWeight: 700,
-                marginTop: 8, /* moved down slightly so the image can take more vertical space above */
-                marginBottom: 6,
-                flex: "0 0 auto"
-              }}>
-                Brand
-              </div>
-
-              {/* Product name (reduced lines / size) */}
-              <div style={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: "#111111",
-                marginBottom: 6,
-                lineHeight: "1.15",
-                display: "-webkit-box",
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}>
-                {product.name}
-              </div>
-
-              {/* Quantity */}
-              <div style={{
-                fontSize: 13,
-                color: "#8a8a8a",
-                marginBottom: 6,
-                fontWeight: 500
-              }}>
-                Quantity: 1
-              </div>
-
-              {/* Compact details grid - two columns */}
-              <div style={{
+              gap: 16
+            }}
+          >
+            {/* Product image and identity */}
+            <section
+              style={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "8px",
-                marginTop: 6,
-                alignItems: "center"
-              }}>
-                <div style={{ fontSize: 13, color: "#8a8a8a", fontWeight: 600 }}>Create Time</div>
-                <div style={{ fontSize: 13, color: "#111", fontWeight: 700, textAlign: "right" }}>
-                  {formatDate(product.createdAt || currentTask.createdAt)}
-                </div>
-
-                <div style={{ fontSize: 13, color: "#8a8a8a", fontWeight: 600 }}>Order Number</div>
-                <div style={{ fontSize: 13, color: "#111", fontWeight: 700, textAlign: "right", fontFamily: "monospace" }}>
-                  {orderNumber}
-                </div>
-
-                <div style={{ fontSize: 13, color: "#8a8a8a", fontWeight: 600 }}>Status</div>
-                <div style={{ textAlign: "right" }}>
-                  <div style={{
-                    background: "#FCD34D",
-                    color: "#1F2937",
-                    borderRadius: 10,
-                    padding: "4px 8px",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    display: "inline-block"
-                  }}>
-                    PENDING
-                  </div>
-                </div>
-
-                <div style={{ fontSize: 13, color: "#8a8a8a", fontWeight: 600 }}>Total amount</div>
-                <div style={{ fontSize: 15, color: "#111", fontWeight: 900, textAlign: "right" }}>{product.price}</div>
-
-                <div style={{ fontSize: 13, color: "#8a8a8a", fontWeight: 600 }}>Commission</div>
-                <div style={{ fontSize: 14, color: "#10B981", fontWeight: 900, textAlign: "right" }}>{product.commission ?? "0.00"}</div>
+                gridTemplateColumns: "minmax(0, 1fr)",
+                gap: 14,
+                minWidth: 0
+              }}
+            >
+              <div
+                style={{
+                  width: "100%",
+                  height: "clamp(190px, 34vh, 320px)",
+                  minHeight: 150,
+                  maxHeight: 320,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  border: "1px solid #e8edf5",
+                  borderRadius: 16,
+                  background: "#f8fafc",
+                  padding: 10,
+                  boxSizing: "border-box"
+                }}
+              >
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.name || "Product"}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      height: "100%",
+                      maxWidth: "100%",
+                      maxHeight: "100%",
+                      objectFit: "contain",
+                      objectPosition: "center",
+                      borderRadius: 10
+                    }}
+                  />
+                ) : (
+                  <div style={{ color: "#94a3b8", fontSize: 13 }}>Product image unavailable</div>
+                )}
               </div>
-            </div>
+
+              <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+                <span
+                  style={{
+                    alignSelf: "flex-start",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    borderRadius: 999,
+                    padding: "5px 11px",
+                    background: "#eef2ff",
+                    color: "#4f46e5",
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: "0.04em",
+                    textTransform: "uppercase"
+                  }}
+                >
+                  Brand
+                </span>
+                <div
+                  style={{
+                    color: "#111827",
+                    fontSize: 17,
+                    lineHeight: 1.4,
+                    fontWeight: 800,
+                    overflowWrap: "anywhere"
+                  }}
+                >
+                  {product.name || "Product name unavailable"}
+                </div>
+                <div style={{ color: "#64748b", fontSize: 13, fontWeight: 500 }}>
+                  Quantity: <strong style={{ color: "#334155" }}>{quantity}</strong>
+                </div>
+              </div>
+            </section>
+
+            {/* Order information */}
+            <section
+              style={{
+                border: "1px solid #e8edf5",
+                borderRadius: 16,
+                padding: "15px 16px",
+                background: "#ffffff",
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+                columnGap: 18,
+                rowGap: 15
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <div style={detailLabelStyle}>Created time</div>
+                <div style={{ ...detailValueStyle, textAlign: "left", marginTop: 5 }}>{createdAt}</div>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={detailLabelStyle}>Order number</div>
+                <div style={{ ...detailValueStyle, textAlign: "left", marginTop: 5, fontFamily: "monospace" }}>{orderNumber || "—"}</div>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={detailLabelStyle}>Status</div>
+                <div style={{ marginTop: 6 }}>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      borderRadius: 999,
+                      padding: "5px 10px",
+                      background: "#fef3c7",
+                      color: "#92400e",
+                      fontSize: 11,
+                      fontWeight: 800
+                    }}
+                  >
+                    PENDING
+                  </span>
+                </div>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={detailLabelStyle}>Total amount</div>
+                <div style={{ ...detailValueStyle, textAlign: "left", marginTop: 5, fontSize: 16 }}>
+                  {product.price ?? "—"}
+                </div>
+              </div>
+              <div style={{ minWidth: 0, gridColumn: "1 / -1", paddingTop: 12, borderTop: "1px solid #edf1f6" }}>
+                <div style={detailLabelStyle}>Commission</div>
+                <div style={{ ...detailValueStyle, textAlign: "left", marginTop: 5, color: "#059669", fontSize: 16 }}>
+                  {product.commission ?? "0.00"}
+                </div>
+              </div>
+            </section>
           </div>
 
-          {/* Footer with Submit button (always visible, no scrolling) */}
-          <div style={{
-            padding: "12px 16px",
-            borderTop: "1px solid #eee",
-            background: "#fff",
-            flex: "0 0 auto",
-          }}>
+          {/* Footer remains visible while the modal body scrolls */}
+          <div
+            style={{
+              flex: "0 0 auto",
+              padding: "14px 22px 18px",
+              borderTop: "1px solid #e8edf5",
+              background: "#ffffff",
+              boxShadow: "0 -8px 20px rgba(15,23,42,0.035)"
+            }}
+          >
             <button
               onClick={submitState === "" ? handleSubmitTask : undefined}
               disabled={submitState !== ""}
               style={{
                 width: "100%",
-                background: "#000000",
+                minHeight: 50,
+                background: "#0b62ff",
                 color: "#fff",
                 border: "none",
-                borderRadius: "14px",
-                padding: "12px",
-                fontSize: "17px",
+                borderRadius: 13,
+                padding: "13px 16px",
+                fontSize: 15,
                 fontWeight: 800,
                 cursor: submitState === "" ? "pointer" : "not-allowed",
-                transition: "opacity 0.2s",
+                transition: "opacity 0.2s, transform 0.2s",
                 opacity: submitState === "" ? 1 : 0.7
               }}
             >
@@ -834,6 +943,17 @@ export default function Tasks() {
             </button>
           </div>
         </div>
+
+        <style>{`
+          @media (max-width: 520px) {
+            .task-submission-mobile-grid { grid-template-columns: minmax(0, 1fr) !important; }
+          }
+          @media (max-width: 520px) {
+            [aria-labelledby="task-submission-title"] > div:nth-child(2) { padding: 14px 14px 16px !important; }
+            [aria-labelledby="task-submission-title"] > div:first-child { padding: 14px 16px !important; }
+            [aria-labelledby="task-submission-title"] > div:last-child { padding: 12px 14px 14px !important; }
+          }
+        `}</style>
       </div>
     );
   }
